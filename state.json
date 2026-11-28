@@ -57,6 +57,13 @@
       "last_published_ids": [
         "17938008120141643"
       ]
+    },
+    "organic-food-budget-poll": {
+      "count": 1,
+      "last_posted_at": "2026-11-28T17:01:56.710858+00:00",
+      "last_published_ids": [
+        "18190509421418220"
+      ]
     }
   },
   "history": [
@@ -117,6 +124,13 @@
         "17938008120141643"
       ],
       "posted_at": "2026-11-27T23:39:38.549059+00:00"
+    },
+    {
+      "post_id": "organic-food-budget-poll",
+      "published_ids": [
+        "18190509421418220"
+      ],
+      "posted_at": "2026-11-28T17:01:56.710858+00:00"
     }
   ]
 }
