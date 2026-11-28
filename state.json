@@ -64,6 +64,13 @@
       "last_published_ids": [
         "18190509421418220"
       ]
+    },
+    "organic-astana-vs-almaty-prices": {
+      "count": 1,
+      "last_posted_at": "2026-11-28T22:13:25.232690+00:00",
+      "last_published_ids": [
+        "18209428375374299"
+      ]
     }
   },
   "history": [
@@ -131,6 +138,13 @@
         "18190509421418220"
       ],
       "posted_at": "2026-11-28T17:01:56.710858+00:00"
+    },
+    {
+      "post_id": "organic-astana-vs-almaty-prices",
+      "published_ids": [
+        "18209428375374299"
+      ],
+      "posted_at": "2026-11-28T22:13:25.232690+00:00"
     }
   ]
 }
