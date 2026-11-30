@@ -25,6 +25,8 @@ class RenderedPost:
     reply_texts: list[str]
     image_url: str | None = None
     image_path: str | None = None
+    image_urls: list[str] | None = None
+    image_paths: list[str] | None = None
     topic_tag: str | None = None
 
 
@@ -69,6 +71,9 @@ def load_posts(posts_path: Path) -> list[dict[str, Any]]:
             val = item.get(field)
             if val is not None and not isinstance(val, str):
                 raise ValueError(f"Post '{post_id}' has invalid '{field}' (must be string).")
+        images = item.get("images")
+        if images is not None and (not isinstance(images, list) or any(not isinstance(u, str) for u in images)):
+            raise ValueError(f"Post '{post_id}' has invalid 'images' (must be list of strings).")
 
     return data
 
@@ -107,6 +112,18 @@ def render_post(
     elif raw_image_path and image_base_url.strip():
         resolved_image_url = f"{image_base_url.strip().rstrip('/')}/{raw_image_path.lstrip('/')}"
 
+    raw_images = [str(x).strip() for x in (raw_post.get("images") or []) if str(x).strip()]
+    resolved_image_urls: list[str] | None = None
+    if raw_images:
+        if all(x.startswith(("http://", "https://")) for x in raw_images):
+            resolved_image_urls = raw_images
+        elif image_base_url.strip():
+            base = image_base_url.strip().rstrip("/")
+            resolved_image_urls = [
+                x if x.startswith(("http://", "https://")) else f"{base}/{x.lstrip('/')}"
+                for x in raw_images
+            ]
+
     raw_topic_tag = str(raw_post.get("topic_tag") or "").strip()
 
     return RenderedPost(
@@ -116,6 +133,8 @@ def render_post(
         reply_texts=reply_texts,
         image_url=resolved_image_url,
         image_path=raw_image_path or None,
+        image_urls=resolved_image_urls,
+        image_paths=raw_images or None,
         topic_tag=raw_topic_tag or None,
     )
 

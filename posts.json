@@ -542,5 +542,21 @@
     "replies": [
       "Рабочая схема:\n1. Freedom SuperApp -> Сервисы -> Продукты.\n2. Корзина на 10 500 ₸+ (с запасом от 10к).\n3. Код {PROMO_CODE} + оплата картой Freedom.\n4. После получения заказа приходит +4 000 ₸ кешбэка."
     ]
+  },
+  {
+    "id": "ugc-snacks-freedom-carousel",
+    "category": "ugc-haul",
+    "topic_tag": "Алматы",
+    "images": [
+      "assets/ugc-snacks/slide_01.jpg",
+      "assets/ugc-snacks/slide_02.jpg",
+      "assets/ugc-snacks/slide_03.jpg",
+      "assets/ugc-snacks/slide_04.jpg",
+      "assets/ugc-snacks/slide_05.jpg"
+    ],
+    "main": "Алматы и Астана: вот как во Freedom «Продукты» забирают целый пакет вкусняшек и базовой еды за ~6 000 ₸ вместо 10 000+ ₸ 🛒👇\n\nЛистай скрины по шагам — доставка бесплатная до двери, промокод: {PROMO_CODE}",
+    "replies": [
+      "Короткая памятка, чтобы бонус 4 000 ₸ точно начислили:\n1. Freedom SuperApp -> Сервисы -> Продукты (Arbuz).\n2. Набираете корзину от 10 500 ₸ (с запасом на случай замены товара).\n3. Вводите промокод {PROMO_CODE} в «Промокоды и скидки» и платите картой Freedom.\nРаботает на первый заказ в Arbuz (Алматы и Астана)."
+    ]
   }
 ]

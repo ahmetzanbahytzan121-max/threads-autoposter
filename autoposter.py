@@ -309,8 +309,12 @@ def cmd_post_next(
         print(f"[DRY-RUN] Пост ID={rendered.post_id} (категория: {rendered.category})")
         if rendered.topic_tag:
             print(f"[TOPIC TAG]: {rendered.topic_tag}")
-        if rendered.image_url:
+        if rendered.image_urls:
+            print(f"[CAROUSEL URLS]: {len(rendered.image_urls)} шт. -> {rendered.image_urls}")
+        elif rendered.image_url:
             print(f"[IMAGE URL]: {rendered.image_url}")
+        elif rendered.image_paths:
+            print(f"[CAROUSEL LOCAL]: {rendered.image_paths} (без IMAGE_BASE_URL уйдёт как TEXT)")
         elif rendered.image_path:
             print(f"[IMAGE LOCAL]: {rendered.image_path} (без IMAGE_BASE_URL уйдёт как TEXT)")
         print("--- ОСНОВНОЙ ПОСТ ---")
@@ -338,8 +342,13 @@ def cmd_post_next(
         update_env(env_path, {"THREADS_USER_ID": user_id, "THREADS_USERNAME": str(me.get("username", ""))})
 
     reply_delay = _parse_float(env.get("REPLY_DELAY_SEC"), default=3.0)
-    media_type = "IMAGE" if rendered.image_url else "TEXT"
-    if rendered.image_path and not rendered.image_url:
+    if rendered.image_urls and len(rendered.image_urls) >= 2:
+        media_type = "CAROUSEL"
+    elif rendered.image_url:
+        media_type = "IMAGE"
+    else:
+        media_type = "TEXT"
+    if (rendered.image_path or rendered.image_paths) and not (rendered.image_url or rendered.image_urls):
         logger.info("IMAGE_BASE_URL not configured; posting '%s' as TEXT fallback.", rendered.post_id)
     logger.info(
         "Publishing post '%s' (%s, media=%s) for user_id=%s...",
@@ -354,6 +363,7 @@ def cmd_post_next(
         reply_texts=rendered.reply_texts,
         media_type=media_type,
         image_url=rendered.image_url,
+        image_urls=rendered.image_urls,
         topic_tag=rendered.topic_tag,
         reply_delay_sec=reply_delay,
     )

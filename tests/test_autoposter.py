@@ -104,6 +104,13 @@ class TestContentQueue(unittest.TestCase):
             if item.get("image"):
                 self.assertTrue((PROJECT_DIR / item["image"]).exists(), item["image"])
                 self.assertEqual(rendered.image_url, f"https://example.com/repo/{item['image']}")
+            if item.get("images"):
+                for img in item["images"]:
+                    self.assertTrue((PROJECT_DIR / img).exists(), img)
+                self.assertEqual(
+                    rendered.image_urls,
+                    [f"https://example.com/repo/{img}" for img in item["images"]],
+                )
         self.assertGreaterEqual(organic_count, 5)
         self.assertGreaterEqual(longer_count, 10)
 
@@ -208,6 +215,46 @@ class TestThreadsClient(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             client.create_container(user_id="user_42", text="Bad tag", topic_tag="Bad.Tag")
+
+    def test_publish_thread_with_carousel_root(self) -> None:
+        seq = {"container": 0}
+
+        def handler(call: dict) -> dict:
+            path = call["path"]
+            if path.endswith("/threads"):
+                seq["container"] += 1
+                return {"id": f"cont_{seq['container']}"}
+            if "/cont_" in path:
+                return {"status": "FINISHED"}
+            if path.endswith("/threads_publish"):
+                cid = call["form"]["creation_id"][0]
+                return {"id": f"pub_{cid}"}
+            raise AssertionError(f"Unexpected call: {call}")
+
+        opener = _FakeOpener(handler)
+        client = ThreadsClient(access_token="tok_123", opener=opener)
+        ids = client.publish_thread(
+            user_id="user_42",
+            main_text="Карусель с кодом CODE1",
+            reply_texts=["Памятка"],
+            media_type="CAROUSEL",
+            image_urls=[
+                "https://example.com/assets/ugc-snacks/slide_01.jpg",
+                "https://example.com/assets/ugc-snacks/slide_02.jpg",
+            ],
+            topic_tag="Алматы",
+            reply_delay_sec=0.0,
+            poll_interval_sec=0.0,
+        )
+        self.assertEqual(ids, ["pub_cont_3", "pub_cont_4"])
+        create_calls = [c for c in opener.calls if c["path"].endswith("/threads")]
+        self.assertEqual(len(create_calls), 4)
+        self.assertEqual(create_calls[0]["form"]["is_carousel_item"], ["true"])
+        self.assertEqual(create_calls[1]["form"]["is_carousel_item"], ["true"])
+        self.assertEqual(create_calls[2]["form"]["media_type"], ["CAROUSEL"])
+        self.assertEqual(create_calls[2]["form"]["children"], ["cont_1,cont_2"])
+        self.assertEqual(create_calls[2]["form"]["topic_tag"], ["Алматы"])
+        self.assertEqual(create_calls[3]["form"]["reply_to_id"], ["pub_cont_3"])
 
     def test_container_error_raises_threads_api_error(self) -> None:
         def handler(call: dict) -> dict:
